@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Database
+*.db
+*.sqlite3
+
+# IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Deliverable docs (large binaries)
+*.docx
+*.pdf
+*.png

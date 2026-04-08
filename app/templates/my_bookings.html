@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - CineBook{% endblock %}
+{% block content %}
+<h3 class="mb-4">My Bookings</h3>
+
+{% if booking_data %}
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Booking #</th>
+                <th>Movie</th>
+                <th>Date</th>
+                <th>Tickets</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in booking_data %}
+            {% set b = item.booking %}
+            <tr>
+                <td>{{ b.booking_id }}</td>
+                <td>{{ item.movie.title }}</td>
+                <td>{{ b.showtime.show_date.strftime('%b %d, %Y') }} {{ b.showtime.start_time.strftime('%I:%M %p') }}</td>
+                <td>{{ b.tickets|length }}</td>
+                <td>${{ "%.2f"|format(b.total_amount) }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if b.status == 'Confirmed' else ('danger' if b.status == 'Cancelled' else 'warning') }}">
+                        {{ b.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('bookings.booking_detail', booking_id=b.booking_id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+    <p class="text-muted">You have no bookings yet.</p>
+    <a href="{{ url_for('movies.index') }}" class="btn btn-primary">Browse Movies</a>
+</div>
+{% endif %}
+{% endblock %}

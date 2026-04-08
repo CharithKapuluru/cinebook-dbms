@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add Showtime - CineBook Admin{% endblock %}
+{% block content %}
+<h3 class="mb-4">Add Showtime</h3>
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Movie</label>
+                    <select class="form-select" name="movie_id" required>
+                        <option value="">Select movie...</option>
+                        {% for m in movies %}
+                        <option value="{{ m.movie_id }}">{{ m.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Screen</label>
+                    <select class="form-select" name="screen_id" required>
+                        <option value="">Select screen...</option>
+                        {% for s in screens %}
+                        <option value="{{ s.screen_id }}">{{ s.theater.name }} - {{ s.screen_name }} ({{ s.screen_type }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" name="show_date" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" class="form-control" name="start_time" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">End Time</label>
+                    <input type="time" class="form-control" name="end_time" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Price ($)</label>
+                    <input type="number" class="form-control" name="price" step="0.01" min="0" required>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.manage_showtimes') }}" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Add Showtime</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

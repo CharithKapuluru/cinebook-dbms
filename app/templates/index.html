@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Movies - CineBook{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Now Showing</h2>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Movie title...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Genre</label>
+                <select class="form-select" name="genre">
+                    <option value="">All Genres</option>
+                    {% for g in genres %}
+                    <option value="{{ g }}" {% if g == selected_genre %}selected{% endif %}>{{ g }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Language</label>
+                <select class="form-select" name="language">
+                    <option value="">All Languages</option>
+                    {% for l in languages %}
+                    <option value="{{ l }}" {% if l == selected_language %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Movie Grid -->
+{% if movies %}
+<div class="row">
+    {% for movie in movies %}
+    <div class="col-md-4 col-lg-3 mb-4">
+        <div class="card movie-card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary">{{ movie.genre }}</span>
+                    {% if movie.rating %}
+                    <span class="badge bg-warning text-dark"><i class="fas fa-star"></i> {{ "%.1f"|format(movie.rating) }}</span>
+                    {% endif %}
+                </div>
+                <h5 class="card-title">{{ movie.title }}</h5>
+                <p class="text-muted small mb-1">
+                    <i class="fas fa-clock me-1"></i>{{ movie.duration }} min |
+                    <i class="fas fa-language me-1"></i>{{ movie.language }}
+                </p>
+                <p class="card-text small">{{ movie.description[:100] }}{% if movie.description|length > 100 %}...{% endif %}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}" class="btn btn-outline-primary btn-sm w-100">
+                    View Showtimes
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-film fa-3x text-muted mb-3"></i>
+    <p class="text-muted">No movies found matching your criteria.</p>
+</div>
+{% endif %}
+{% endblock %}

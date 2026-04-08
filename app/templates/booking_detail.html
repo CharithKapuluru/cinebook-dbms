@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.booking_id }} - CineBook{% endblock %}
+{% block content %}
+<a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>My Bookings
+</a>
+
+<div class="card shadow">
+    <div class="card-header bg-{{ 'success' if booking.status == 'Confirmed' else ('danger' if booking.status == 'Cancelled' else 'warning') }} text-white d-flex justify-content-between">
+        <h4 class="mb-0">Booking #{{ booking.booking_id }}</h4>
+        <span class="badge bg-light text-dark fs-6">{{ booking.status }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>{{ movie.title }}</h5>
+                <p class="mb-1"><i class="fas fa-building me-1"></i>{{ theater.name }} - {{ screen.screen_name }}</p>
+                <p class="mb-1"><i class="fas fa-calendar me-1"></i>{{ booking.showtime.show_date.strftime('%B %d, %Y') }}</p>
+                <p class="mb-1"><i class="fas fa-clock me-1"></i>{{ booking.showtime.start_time.strftime('%I:%M %p') }}</p>
+                <p class="mb-1"><i class="fas fa-receipt me-1"></i>Booked: {{ booking.booking_date.strftime('%B %d, %Y %I:%M %p') }}</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Payment</h5>
+                {% if booking.payment %}
+                <p class="mb-1"><strong>Method:</strong> {{ booking.payment.payment_method }}</p>
+                <p class="mb-1"><strong>Amount:</strong> ${{ "%.2f"|format(booking.payment.amount) }}</p>
+                <p class="mb-1"><strong>Status:</strong>
+                    <span class="badge bg-{{ 'success' if booking.payment.status == 'Success' else ('danger' if booking.payment.status == 'Failed' else 'info') }}">
+                        {{ booking.payment.status }}
+                    </span>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr>
+        <h5>Tickets</h5>
+        <table class="table table-sm">
+            <thead><tr><th>Ticket #</th><th>Seat</th><th>Type</th><th class="text-end">Price</th></tr></thead>
+            <tbody>
+                {% for ticket in booking.tickets %}
+                <tr>
+                    <td>{{ ticket.ticket_id }}</td>
+                    <td>Row {{ ticket.seat.seat_row }}, Seat {{ ticket.seat.seat_number }}</td>
+                    <td><span class="badge bg-info">{{ ticket.seat.seat_type }}</span></td>
+                    <td class="text-end">${{ "%.2f"|format(ticket.price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if booking.concession_orders %}
+        <h5>Concessions</h5>
+        <table class="table table-sm">
+            <thead><tr><th>Item</th><th>Qty</th><th class="text-end">Subtotal</th></tr></thead>
+            <tbody>
+                {% for co in booking.concession_orders %}
+                <tr>
+                    <td>{{ co.concession.name }}</td>
+                    <td>{{ co.quantity }}</td>
+                    <td class="text-end">${{ "%.2f"|format(co.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <div class="text-end">
+            <h4>Total: ${{ "%.2f"|format(booking.total_amount) }}</h4>
+        </div>
+
+        {% if booking.status == 'Confirmed' %}
+        <hr>
+        <form method="POST" action="{{ url_for('bookings.cancel_booking', booking_id=booking.booking_id) }}"
+              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-times me-1"></i>Cancel Booking
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Edit Movie - CineBook Admin{% endblock %}
+{% block content %}
+<h3 class="mb-4">Edit Movie</h3>
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Title</label>
+                    <input type="text" class="form-control" name="title" value="{{ movie.title }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Genre</label>
+                    <input type="text" class="form-control" name="genre" value="{{ movie.genre }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Language</label>
+                    <input type="text" class="form-control" name="language" value="{{ movie.language }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Duration (min)</label>
+                    <input type="number" class="form-control" name="duration" value="{{ movie.duration }}" required min="1">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Rating</label>
+                    <input type="number" class="form-control" name="rating" step="0.1" min="0" max="10"
+                           value="{{ movie.rating or '' }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Release Date</label>
+                    <input type="date" class="form-control" name="release_date"
+                           value="{{ movie.release_date.strftime('%Y-%m-%d') }}" required>
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="3">{{ movie.description or '' }}</textarea>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.manage_movies') }}" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

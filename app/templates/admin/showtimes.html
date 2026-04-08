@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Manage Showtimes - CineBook Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fas fa-calendar me-2"></i>Manage Showtimes</h3>
+    <a href="{{ url_for('admin.add_showtime') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Add Showtime
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr><th>ID</th><th>Movie</th><th>Screen</th><th>Date</th><th>Time</th><th>Price</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for st in showtimes %}
+            <tr>
+                <td>{{ st.showtime_id }}</td>
+                <td>{{ st.movie.title }}</td>
+                <td>{{ st.screen.screen_name }} ({{ st.screen.theater.name }})</td>
+                <td>{{ st.show_date.strftime('%b %d, %Y') }}</td>
+                <td>{{ st.start_time.strftime('%I:%M %p') }} - {{ st.end_time.strftime('%I:%M %p') }}</td>
+                <td>${{ "%.2f"|format(st.price) }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.delete_showtime', showtime_id=st.showtime_id) }}"
+                          class="d-inline" onsubmit="return confirm('Delete this showtime?');">
+                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

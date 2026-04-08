@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Add Concession - CineBook Admin{% endblock %}
+{% block content %}
+<h3 class="mb-4">Add Concession Item</h3>
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-control" name="category" required placeholder="e.g. Snacks">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Price ($)</label>
+                    <input type="number" class="form-control" name="price" step="0.01" min="0" required>
+                </div>
+                <div class="col-12 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="availability" value="1" checked>
+                        <label class="form-check-label">Available</label>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.manage_concessions') }}" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Add Item</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

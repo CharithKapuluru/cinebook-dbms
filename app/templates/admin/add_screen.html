@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add Screen - CineBook Admin{% endblock %}
+{% block content %}
+<h3 class="mb-4">Add Screen</h3>
+<div class="card shadow">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Theater</label>
+                    <select class="form-select" name="theater_id" required>
+                        <option value="">-- Select Theater --</option>
+                        {% for t in theaters %}
+                        <option value="{{ t.theater_id }}">{{ t.name }} — {{ t.location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Screen Name</label>
+                    <input type="text" class="form-control" name="screen_name" required placeholder="e.g. Screen 1, Hall A">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Screen Type</label>
+                    <select class="form-select" name="screen_type" required>
+                        <option value="Standard">Standard</option>
+                        <option value="IMAX">IMAX</option>
+                        <option value="3D">3D</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Capacity</label>
+                    <input type="number" class="form-control" name="capacity" required min="1">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Seats Per Row</label>
+                    <input type="number" class="form-control" name="seats_per_row" value="10" min="1" max="30">
+                </div>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Row Labels <small class="text-muted">(comma-separated, e.g. A,B,C,D,E)</small></label>
+                    <input type="text" class="form-control" name="rows" placeholder="A,B,C,D,E,F,G,H">
+                    <div class="form-text">Leave blank to skip auto-generating seats.</div>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.manage_theaters') }}" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Add Screen</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

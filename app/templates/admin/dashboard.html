@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - CineBook{% endblock %}
+{% block content %}
+<h3 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h3>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card text-white bg-primary shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-film fa-2x mb-2"></i>
+                <h3>{{ stats.movies }}</h3>
+                <small>Movies</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-success shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-building fa-2x mb-2"></i>
+                <h3>{{ stats.theaters }}</h3>
+                <small>Theaters</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-info shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-tv fa-2x mb-2"></i>
+                <h3>{{ stats.screens }}</h3>
+                <small>Screens</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-warning shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x mb-2"></i>
+                <h3>{{ stats.customers }}</h3>
+                <small>Customers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-danger shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                <h3>{{ stats.bookings }}</h3>
+                <small>Bookings</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-dark shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                <h3>${{ "%.0f"|format(stats.revenue) }}</h3>
+                <small>Revenue</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.manage_movies') }}" class="btn btn-outline-primary w-100 py-3">
+            <i class="fas fa-film me-2"></i>Manage Movies
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.manage_theaters') }}" class="btn btn-outline-success w-100 py-3">
+            <i class="fas fa-building me-2"></i>Manage Theaters
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.manage_showtimes') }}" class="btn btn-outline-info w-100 py-3">
+            <i class="fas fa-calendar me-2"></i>Manage Showtimes
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.manage_concessions') }}" class="btn btn-outline-warning w-100 py-3">
+            <i class="fas fa-utensils me-2"></i>Manage Concessions
+        </a>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="card shadow">
+    <div class="card-header"><h5 class="mb-0">Recent Bookings</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Customer</th><th>Movie</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for b in recent_bookings %}
+                <tr>
+                    <td>{{ b.booking_id }}</td>
+                    <td>{{ b.customer.name }}</td>
+                    <td>{{ b.showtime.movie.title }}</td>
+                    <td>{{ b.booking_date.strftime('%b %d, %Y') }}</td>
+                    <td>${{ "%.2f"|format(b.total_amount) }}</td>
+                    <td><span class="badge bg-{{ 'success' if b.status == 'Confirmed' else ('danger' if b.status == 'Cancelled' else 'warning') }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Theaters - CineBook Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fas fa-building me-2"></i>Manage Theaters</h3>
+    <div>
+        <a href="{{ url_for('admin.add_screen') }}" class="btn btn-outline-info me-2">
+            <i class="fas fa-tv me-1"></i>Add Screen
+        </a>
+        <a href="{{ url_for('admin.add_theater') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Add Theater
+        </a>
+    </div>
+</div>
+
+{% for theater in theaters %}
+<div class="card shadow mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">{{ theater.name }}</h5>
+            <small class="text-muted">{{ theater.location }}</small>
+        </div>
+        <form method="POST" action="{{ url_for('admin.delete_theater', theater_id=theater.theater_id) }}"
+              onsubmit="return confirm('Delete this theater and all its screens/showtimes?');">
+            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+        </form>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-2"><i class="fas fa-phone me-1"></i>{{ theater.contact_info or 'N/A' }}</p>
+        <h6>Screens ({{ theater.screens|length }})</h6>
+        {% if theater.screens %}
+        <table class="table table-sm">
+            <thead><tr><th>Screen</th><th>Type</th><th>Capacity</th><th>Seats</th></tr></thead>
+            <tbody>
+                {% for s in theater.screens %}
+                <tr>
+                    <td>{{ s.screen_name }}</td>
+                    <td><span class="badge bg-info">{{ s.screen_type }}</span></td>
+                    <td>{{ s.capacity }}</td>
+                    <td>{{ s.seats|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No screens configured. <a href="{{ url_for('admin.add_screen') }}">Add one</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

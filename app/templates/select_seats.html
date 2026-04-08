@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Select Seats - CineBook{% endblock %}
+{% block content %}
+<a href="{{ url_for('movies.movie_detail', movie_id=movie.movie_id) }}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back
+</a>
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <h4>{{ movie.title }}</h4>
+        <p class="text-muted">
+            {{ theater.name }} | {{ screen.screen_name }} ({{ screen.screen_type }}) |
+            {{ showtime.show_date.strftime('%B %d, %Y') }} |
+            {{ showtime.start_time.strftime('%I:%M %p') }} |
+            <span class="text-success fw-bold">${{ "%.2f"|format(showtime.price) }}/seat</span>
+        </p>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('bookings.booking_summary') }}">
+    <input type="hidden" name="showtime_id" value="{{ showtime.showtime_id }}">
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">Select Your Seats</h5>
+
+            <!-- Legend -->
+            <div class="d-flex gap-3 mb-3">
+                <span><span class="seat-box seat-available"></span> Available</span>
+                <span><span class="seat-box seat-selected"></span> Selected</span>
+                <span><span class="seat-box seat-booked"></span> Booked</span>
+                <span><span class="seat-box seat-premium"></span> Premium</span>
+                <span><span class="seat-box seat-vip"></span> VIP</span>
+            </div>
+
+            <!-- Screen indicator -->
+            <div class="screen-indicator text-center mb-4">
+                <div class="screen-bar"></div>
+                <small class="text-muted">SCREEN</small>
+            </div>
+
+            <!-- Seat map -->
+            <div class="seat-map text-center">
+                {% for row_letter, seats_in_row in seat_rows.items() %}
+                <div class="seat-row d-flex justify-content-center align-items-center mb-2">
+                    <span class="seat-row-label me-3 fw-bold">{{ row_letter }}</span>
+                    {% for seat_info in seats_in_row %}
+                    {% set seat = seat_info.seat %}
+                    {% set booked = seat_info.booked %}
+                    <label class="seat-label mx-1">
+                        <input type="checkbox" name="seats" value="{{ seat.seat_id }}"
+                               {% if booked %}disabled{% endif %} class="seat-checkbox d-none">
+                        <span class="seat-box {% if booked %}seat-booked{% elif seat.seat_type == 'Premium' %}seat-premium{% elif seat.seat_type == 'VIP' %}seat-vip{% else %}seat-available{% endif %}"
+                              title="Row {{ seat.seat_row }}, Seat {{ seat.seat_number }} ({{ seat.seat_type }})">
+                            {{ seat.seat_number }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-lg px-5">Continue to Summary</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.seat-checkbox').forEach(cb => {
+    cb.addEventListener('change', function() {
+        const box = this.nextElementSibling;
+        if (this.checked) {
+            box.classList.add('seat-selected');
+        } else {
+            box.classList.remove('seat-selected');
+        }
+    });
+});
+</script>
+{% endblock %}
